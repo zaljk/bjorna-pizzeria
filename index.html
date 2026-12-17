@@ -7,6 +7,15 @@
   <meta name="description" content="Nybakade pizzor, kebab och sallader i Björna. Se menyn och ring in din beställning.">
   <meta name="theme-color" content="#C3271B">
 
+  <!-- Huvudadressen och förhandsvisningen när länken delas -->
+  <link rel="canonical" href="https://bjornapizzeria.se/">
+  <meta property="og:type" content="restaurant">
+  <meta property="og:locale" content="sv_SE">
+  <meta property="og:url" content="https://bjornapizzeria.se/">
+  <meta property="og:title" content="Björna Pizzeria & Resturang">
+  <meta property="og:description" content="Nybakade pizzor, kebab och sallader i Björna. Se menyn och ring in din beställning.">
+  <meta property="og:image" content="https://bjornapizzeria.se/agare.jpg">
+
   <!-- Snabbare start mot bild- och typsnittsservrarna -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -499,6 +508,43 @@
     const kartlank = "https://www.google.com/maps?cid=" + KONTAKT.googleMapsId;
     alla("[data-karta]").forEach((el) => { el.href = kartlank; });
     document.getElementById("karta").src = kartlank + "&hl=sv&z=15&output=embed";
+
+    // --- Information till Google om pizzerian ---
+    // Byggs av KONTAKT och OPPETTIDER ovan, så den stämmer alltid med sidan.
+    const engelskaDagar = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    const googleinfo = document.createElement("script");
+    googleinfo.type = "application/ld+json";
+    googleinfo.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Restaurant",
+      "name": "Björna Pizzeria & Resturang",
+      "url": "https://bjornapizzeria.se/",
+      "image": "https://bjornapizzeria.se/agare.jpg",
+      "telephone": "+46" + KONTAKT.telefon.replace(/\D/g, "").replace(/^0/, ""),
+      "servesCuisine": ["Pizza", "Kebab", "Sallader"],
+      "priceRange": "100–200 kr",
+      "hasMenu": "https://bjornapizzeria.se/#meny",
+      "acceptsReservations": false,
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": KONTAKT.adress.split(",")[0].trim(),
+        "postalCode": (KONTAKT.adress.match(/\d{3} ?\d{2}/) || [""])[0].replace(" ", ""),
+        "addressLocality": KONTAKT.adress.split(/\d{3} ?\d{2}/).pop().trim(),
+        "addressCountry": "SE"
+      },
+      "geo": { "@type": "GeoCoordinates", "latitude": 63.5520244, "longitude": 18.5956962 },
+      "openingHoursSpecification": OPPETTIDER.map((rad, i) => {
+        const tider = rad.tid.match(/(\d{1,2}[:.]\d{2})\s*[–-]\s*(\d{1,2}[:.]\d{2})/);
+        return tider && { "@type": "OpeningHoursSpecification", "dayOfWeek": engelskaDagar[i],
+          "opens": tider[1].replace(".", ":").padStart(5, "0"), "closes": tider[2].replace(".", ":").padStart(5, "0") };
+      }).filter(Boolean),
+      "sameAs": [
+        "https://www.instagram.com/bjorna_pizzeria_resturang/",
+        "https://www.facebook.com/groups/785126474851750/",
+        "https://www.google.com/maps?cid=" + KONTAKT.googleMapsId
+      ]
+    });
+    document.head.append(googleinfo);
 
     // --- Öppettider (dagens rad markeras) ---
     const idag = (new Date().getDay() + 6) % 7;   // 0 = måndag
